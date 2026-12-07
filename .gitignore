@@ -1,0 +1,8 @@
+# Backups do cofre: nunca enviar ao GitHub
+*.cofre
+backup*
+
+# Arquivos do sistema e do editor
+Thumbs.db
+desktop.ini
+.vscode/

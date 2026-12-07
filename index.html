@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerador de Senhas</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <section id="tela-criar" class="tela">
+    <h1>Criar senha mestra</h1>
+    <input type="password" id="mestra-nova" placeholder="Senha mestra">
+    <input type="password" id="mestra-confirma" placeholder="Confirme a senha">
+    <button id="btn-criar">Criar cofre</button>
+  </section>
+
+  <section id="tela-desbloquear" class="tela oculta">
+    <h1>Desbloquear</h1>
+    <input type="password" id="mestra" placeholder="Senha mestra">
+    <button id="btn-desbloquear">Entrar</button>
+  </section>
+
+  <section id="tela-cofre" class="tela oculta">
+    <h1>Minhas senhas</h1>
+    <input type="search" id="busca" placeholder="Buscar site">
+    <ul id="lista"></ul>
+    <button id="btn-adicionar">+ Nova senha</button>
+    <button id="btn-travar">Travar</button>
+  </section>
+
+  <script src="app.js"></script>
+</body>
+</html>
