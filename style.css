@@ -1,3 +1,8 @@
 body { font-family: sans-serif; max-width: 480px; margin: auto; padding: 1rem; }
 input, button { display: block; width: 100%; margin: .5rem 0; padding: .7rem; font-size: 1rem; }
 .oculta { display: none; }
+
+#lista { list-style: none; padding: 0; }
+#lista li { display: flex; gap: .5rem; align-items: center; border-bottom: 1px solid #ddd; padding: .4rem 0; }
+#lista li span { flex: 1; }
+#lista li button { width: auto; margin: 0; padding: .4rem .7rem; }

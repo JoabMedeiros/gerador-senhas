@@ -79,12 +79,22 @@ async function salvarCofre() {
 
 function desenharLista() {
   const lista = document.getElementById("lista");
+  const filtro = document.getElementById("busca").value.toLowerCase();
   lista.innerHTML = "";
-  for (const item of senhas) {
+  senhas.forEach((item, i) => {
+    if (!item.site.toLowerCase().includes(filtro)) return;
     const li = document.createElement("li");
-    li.textContent = item.site + " - " + item.usuario;
+    const texto = document.createElement("span");
+    texto.textContent = item.site + " - " + item.usuario;
+    const btnCopiar = document.createElement("button");
+    btnCopiar.textContent = "Copiar";
+    btnCopiar.addEventListener("click", () => copiarSenha(item.senha));
+    const btnEditar = document.createElement("button");
+    btnEditar.textContent = "Editar";
+    btnEditar.addEventListener("click", () => abrirEditor(i));
+    li.append(texto, btnCopiar, btnEditar);
     lista.appendChild(li);
-  }
+  });
 }
 
 function abrirCofre() {
@@ -131,5 +141,46 @@ async function iniciar() {
   const salvo = await lerDoBanco("principal");
   mostrarTela(salvo ? "tela-desbloquear" : "tela-criar");
 }
+
+let editando = null;
+
+function abrirEditor(indice) {
+  editando = indice;
+  const item = indice === null ? { site: "", usuario: "", senha: "" } : senhas[indice];
+  document.getElementById("campo-site").value = item.site;
+  document.getElementById("campo-usuario").value = item.usuario;
+  document.getElementById("campo-senha").value = item.senha;
+  document.getElementById("btn-excluir").classList.toggle("oculta", indice === null);
+  mostrarTela("tela-editar");
+}
+
+async function copiarSenha(senha) {
+  await navigator.clipboard.writeText(senha);
+  setTimeout(() => navigator.clipboard.writeText(""), 20000);
+}
+
+document.getElementById("busca").addEventListener("input", desenharLista);
+document.getElementById("btn-adicionar").addEventListener("click", () => abrirEditor(null));
+document.getElementById("btn-cancelar").addEventListener("click", abrirCofre);
+
+document.getElementById("btn-salvar").addEventListener("click", async () => {
+  const item = {
+    site: document.getElementById("campo-site").value.trim(),
+    usuario: document.getElementById("campo-usuario").value.trim(),
+    senha: document.getElementById("campo-senha").value
+  };
+  if (!item.site || !item.senha) return alert("Preencha o site e a senha.");
+  if (editando === null) senhas.push(item);
+  else senhas[editando] = item;
+  await salvarCofre();
+  abrirCofre();
+});
+
+document.getElementById("btn-excluir").addEventListener("click", async () => {
+  if (!confirm("Excluir esta senha?")) return;
+  senhas.splice(editando, 1);
+  await salvarCofre();
+  abrirCofre();
+});
 
 iniciar();
