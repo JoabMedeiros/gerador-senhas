@@ -183,4 +183,58 @@ document.getElementById("btn-excluir").addEventListener("click", async () => {
   abrirCofre();
 });
 
+function enterClica(idCampo, idBotao) {
+  document.getElementById(idCampo).addEventListener("keydown", (e) => {
+    if (e.key === "Enter") document.getElementById(idBotao).click();
+  });
+}
+
+enterClica("mestra", "btn-desbloquear");
+enterClica("mestra-confirma", "btn-criar");
+enterClica("campo-senha", "btn-salvar");
+
+// ---------- Gerador de senhas ----------
+const CARACTERES = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%&*?-_";
+
+function gerarSenha(tamanho = 20) {
+  const limite = 256 - (256 % CARACTERES.length);
+  let senha = "";
+  while (senha.length < tamanho) {
+    const byte = gerarBytes(1)[0];
+    if (byte < limite) senha += CARACTERES[byte % CARACTERES.length];
+  }
+  return senha;
+}
+
+const campoTamanho = document.createElement("input");
+campoTamanho.type = "number";
+campoTamanho.min = 8;
+campoTamanho.max = 64;
+campoTamanho.value = 20;
+campoTamanho.title = "Tamanho da senha";
+
+const btnGerar = document.createElement("button");
+btnGerar.textContent = "Gerar senha forte";
+btnGerar.addEventListener("click", () => {
+  const tamanho = Math.min(64, Math.max(8, Number(campoTamanho.value) || 20));
+  document.getElementById("campo-senha").value = gerarSenha(tamanho);
+});
+document.getElementById("campo-senha").after(campoTamanho, btnGerar);
+
+// ---------- Bloqueio automático ----------
+const MINUTOS_BLOQUEIO = 5;
+let timerBloqueio;
+
+function reiniciarTimer() {
+  clearTimeout(timerBloqueio);
+  timerBloqueio = setTimeout(() => {
+    if (chaveAtual) document.getElementById("btn-travar").click();
+  }, MINUTOS_BLOQUEIO * 60 * 1000);
+}
+
+["click", "keydown", "mousemove", "touchstart"].forEach(evento =>
+  document.addEventListener(evento, reiniciarTimer)
+);
+reiniciarTimer();
+
 iniciar();
