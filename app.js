@@ -32,3 +32,33 @@ async function descriptografar(chave, pacote) {
   );
   return JSON.parse(new TextDecoder().decode(texto));
 }
+
+const BANCO = "cofre-db";
+
+function abrirBanco() {
+  return new Promise((ok, erro) => {
+    const req = indexedDB.open(BANCO, 1);
+    req.onupgradeneeded = () => req.result.createObjectStore("cofre");
+    req.onsuccess = () => ok(req.result);
+    req.onerror = () => erro(req.error);
+  });
+}
+
+async function salvarNoBanco(nome, valor) {
+  const db = await abrirBanco();
+  return new Promise((ok, erro) => {
+    const tx = db.transaction("cofre", "readwrite");
+    tx.objectStore("cofre").put(valor, nome);
+    tx.oncomplete = () => ok();
+    tx.onerror = () => erro(tx.error);
+  });
+}
+
+async function lerDoBanco(nome) {
+  const db = await abrirBanco();
+  return new Promise((ok, erro) => {
+    const req = db.transaction("cofre").objectStore("cofre").get(nome);
+    req.onsuccess = () => ok(req.result);
+    req.onerror = () => erro(req.error);
+  });
+}
