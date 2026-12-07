@@ -62,3 +62,74 @@ async function lerDoBanco(nome) {
     req.onerror = () => erro(req.error);
   });
 }
+
+let chaveAtual = null;
+let salAtual = null;
+let senhas = [];
+
+function mostrarTela(id) {
+  document.querySelectorAll(".tela").forEach(t => t.classList.add("oculta"));
+  document.getElementById(id).classList.remove("oculta");
+}
+
+async function salvarCofre() {
+  const pacote = await criptografar(chaveAtual, senhas);
+  await salvarNoBanco("principal", { sal: Array.from(salAtual), pacote });
+}
+
+function desenharLista() {
+  const lista = document.getElementById("lista");
+  lista.innerHTML = "";
+  for (const item of senhas) {
+    const li = document.createElement("li");
+    li.textContent = item.site + " - " + item.usuario;
+    lista.appendChild(li);
+  }
+}
+
+function abrirCofre() {
+  mostrarTela("tela-cofre");
+  desenharLista();
+}
+
+document.getElementById("btn-criar").addEventListener("click", async () => {
+  const s1 = document.getElementById("mestra-nova").value;
+  const s2 = document.getElementById("mestra-confirma").value;
+  if (s1.length < 8) return alert("Use pelo menos 8 caracteres.");
+  if (s1 !== s2) return alert("As senhas não conferem.");
+  salAtual = gerarBytes(16);
+  chaveAtual = await derivarChave(s1, salAtual);
+  senhas = [];
+  await salvarCofre();
+  document.getElementById("mestra-nova").value = "";
+  document.getElementById("mestra-confirma").value = "";
+  abrirCofre();
+});
+
+document.getElementById("btn-desbloquear").addEventListener("click", async () => {
+  const campo = document.getElementById("mestra");
+  const salvo = await lerDoBanco("principal");
+  salAtual = new Uint8Array(salvo.sal);
+  try {
+    const chave = await derivarChave(campo.value, salAtual);
+    senhas = await descriptografar(chave, salvo.pacote);
+    chaveAtual = chave;
+  } catch {
+    return alert("Senha incorreta.");
+  }
+  campo.value = "";
+  abrirCofre();
+});
+
+document.getElementById("btn-travar").addEventListener("click", () => {
+  chaveAtual = null;
+  senhas = [];
+  mostrarTela("tela-desbloquear");
+});
+
+async function iniciar() {
+  const salvo = await lerDoBanco("principal");
+  mostrarTela(salvo ? "tela-desbloquear" : "tela-criar");
+}
+
+iniciar();
