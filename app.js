@@ -237,4 +237,51 @@ function reiniciarTimer() {
 );
 reiniciarTimer();
 
+// ---------- Backup ----------
+async function exportarCofre() {
+  const registro = await lerDoBanco("principal");
+  if (!registro) return alert("Não há cofre para exportar.");
+  const texto = JSON.stringify(registro);
+  const arquivo = new Blob([texto], { type: "application/json" });
+  const link = document.createElement("a");
+  link.href = URL.createObjectURL(arquivo);
+  link.download = "cofre-" + new Date().toISOString().slice(0, 10) + ".cofre";
+  link.click();
+  URL.revokeObjectURL(link.href);
+}
+
+async function importarCofre(arquivo) {
+  try {
+    const registro = JSON.parse(await arquivo.text());
+    if (!Array.isArray(registro.sal) || !registro.pacote || !Array.isArray(registro.pacote.iv)) {
+      return alert("Arquivo inválido.");
+    }
+    if (!confirm("Isso vai SUBSTITUIR o cofre atual. Continuar?")) return;
+    await salvarNoBanco("principal", registro);
+    alert("Cofre importado. Digite a senha mestra dele.");
+    location.reload();
+  } catch {
+    alert("Não foi possível ler o arquivo.");
+  }
+}
+
+const btnExportar = document.createElement("button");
+btnExportar.textContent = "Exportar backup";
+btnExportar.addEventListener("click", exportarCofre);
+
+const seletorArquivo = document.createElement("input");
+seletorArquivo.type = "file";
+seletorArquivo.accept = ".cofre";
+seletorArquivo.classList.add("oculta");
+seletorArquivo.addEventListener("change", () => {
+  if (seletorArquivo.files[0]) importarCofre(seletorArquivo.files[0]);
+  seletorArquivo.value = "";
+});
+
+const btnImportar = document.createElement("button");
+btnImportar.textContent = "Importar backup";
+btnImportar.addEventListener("click", () => seletorArquivo.click());
+
+document.getElementById("tela-cofre").append(btnExportar, btnImportar, seletorArquivo);
+
 iniciar();
