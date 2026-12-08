@@ -285,3 +285,5 @@ btnImportar.addEventListener("click", () => seletorArquivo.click());
 document.getElementById("tela-cofre").append(btnExportar, btnImportar, seletorArquivo);
 
 iniciar();
+
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
